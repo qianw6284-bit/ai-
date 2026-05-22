@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大學生 AI 使用依賴度調查問卷</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+      background: linear-gradient(135deg, #eef4ff, #f8fbff);
+      color: #1f2937;
+      line-height: 1.7;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white;
+      padding: 56px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 12px;
+      font-size: 2.1rem;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      max-width: 720px;
+      margin: 0 auto;
+      font-size: 1rem;
+      opacity: 0.95;
+    }
+
+    main {
+      width: min(920px, 92%);
+      margin: -32px auto 56px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .result-page {
+      display: none;
+      background: white;
+      border-radius: 26px;
+      padding: 34px;
+      margin-bottom: 24px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .result-page.show {
+      display: block;
+      animation: fadeIn 0.45s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-hero {
+      text-align: center;
+      padding: 24px 10px 30px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .result-hero h2 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: #1d4ed8;
+    }
+
+    .result-score-large {
+      font-size: 3.4rem;
+      font-weight: 900;
+      color: #7c3aed;
+      margin: 12px 0 4px;
+    }
+
+    .result-level-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-weight: 800;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 26px;
+    }
+
+    .analysis-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .analysis-card h3 {
+      color: #1e40af;
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+    }
+
+    .progress-wrap {
+      margin: 24px 0;
+      background: #e5e7eb;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border-radius: 999px;
+      transition: width 0.6s ease;
+    }
+
+    .button-secondary {
+      background: white;
+      color: #2563eb;
+      border: 1px solid #bfdbfe;
+      box-shadow: none;
+      margin-left: 10px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 22px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      color: #1d4ed8;
+    }
+
+    .section-title span {
+      background: #dbeafe;
+      color: #1d4ed8;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .question {
+      margin: 22px 0;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .question:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .question-title {
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      margin: 8px 0;
+      cursor: pointer;
+    }
+
+    input[type="radio"],
+    input[type="checkbox"] {
+      margin-right: 8px;
+      transform: scale(1.05);
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      margin-top: 8px;
+      font-size: 1rem;
+    }
+
+    .likert-note {
+      background: #f1f5f9;
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+    }
+
+    .likert-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+      font-size: 0.95rem;
+    }
+
+    .likert-table th,
+    .likert-table td {
+      border: 1px solid #e5e7eb;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .likert-table th {
+      background: #eff6ff;
+      color: #1e40af;
+    }
+
+    .likert-table td:nth-child(2) {
+      text-align: left;
+      min-width: 280px;
+    }
+
+    .submit-area {
+      text-align: center;
+      margin-top: 28px;
+    }
+
+    button {
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white;
+      padding: 14px 34px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.3);
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.9rem;
+      margin-top: 22px;
+    }
+
+    @media (max-width: 680px) {
+      .analysis-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .result-score-large {
+        font-size: 2.6rem;
+      }
+
+      header h1 {
+        font-size: 1.65rem;
+      }
+
+      .card {
+        padding: 22px 18px;
+      }
+
+      .likert-table {
+        font-size: 0.82rem;
+      }
+
+      .likert-table th,
+      .likert-table td {
+        padding: 8px;
+      }
+
+      .likert-table td:nth-child(2) {
+        min-width: 170px;
+      }
+    }
+  
+
+    .result-box {
+      display: none;
+      margin-top: 24px;
+      padding: 22px;
+      border-radius: 18px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+    }
+
+    .result-box h3 {
+      margin-top: 0;
+      color: #1d4ed8;
+    }
+
+    .score {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #7c3aed;
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>大學生 AI 使用依賴度調查問卷</h1>
+    <p>本問卷供學術研究使用，所有回答皆匿名處理。請依照你的實際使用經驗與感受作答。</p>
+  </header>
+
+  <main>
+    <form id="surveyForm">
+      <section class="card">
+        <div class="section-title">
+          <span>1</span>
+          <h2>第一部分：基本資料</h2>
+        </div>
+
+        <div class="question">
+          <div class="question-title">Q1. 你目前就讀的年級？</div>
+          <label><input type="radio" name="grade" required>大一</label>
+          <label><input type="radio" name="grade">大二</label>
+          <label><input type="radio" name="grade">大三</label>
+          <label><input type="radio" name="grade">大四</label>
+          <label><input type="radio" name="grade">研究生</label>
+        </div>
+
+        <div class="question">
+          <div class="question-title">Q2. 你的科系類別？</div>
+          <label><input type="radio" name="department" required>理工科系</label>
+          <label><input type="radio" name="department">人文社科</label>
+          <label><input type="radio" name="department">商管財經</label>
+          <label><input type="radio" name="department">藝術設計</label>
+          <label><input type="radio" name="department">醫療健康</label>
+          <label><input type="radio" name="department">其他</label>
+        </div>
+
+        <div class="question">
+          <div class="question-title">Q3. 你是否經常使用 AI 工具（每週至少使用一次）？</div>
+          <label><input type="radio" name="use_ai" required>是，我幾乎每天使用</label>
+          <label><input type="radio" name="use_ai">是，每週使用幾次</label>
+          <label><input type="radio" name="use_ai">偶爾使用</label>
+          <label><input type="radio" name="use_ai">幾乎不使用</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <span>2</span>
+          <h2>第二部分：AI 使用行為</h2>
+        </div>
+
+        <div class="question">
+          <div class="question-title">Q4. 你每週平均使用 AI 工具的頻率？</div>
+          <label><input type="radio" name="frequency" required>每天超過 2 小時</label>
+          <label><input type="radio" name="frequency">每天 1 小時以內</label>
+          <label><input type="radio" name="frequency">每週 3–5 次</label>
+          <label><input type="radio" name="frequency">每週 1–2 次</label>
+          <label><input type="radio" name="frequency">幾乎不使用</label>
+        </div>
+
+        <div class="question">
+          <div class="question-title">Q5. 你主要使用哪些 AI 工具？（可複選）</div>
+          <label><input type="checkbox" name="tools">ChatGPT / Claude / Gemini</label>
+          <label><input type="checkbox" name="tools">GitHub Copilot（寫程式）</label>
+          <label><input type="checkbox" name="tools">Grammarly（寫作輔助）</label>
+          <label><input type="checkbox" name="tools">Midjourney / DALL-E（圖像生成）</label>
+          <label><input type="checkbox" name="tools">AI 翻譯工具（DeepL 等）</label>
+          <input type="text" name="tools_other" placeholder="其他：請輸入" />
+        </div>
+
+        <div class="question">
+          <div class="question-title">Q6. 你使用 AI 的主要目的？（可複選）</div>
+          <label><input type="checkbox" name="purpose">撰寫報告或作文</label>
+          <label><input type="checkbox" name="purpose">解答課業問題</label>
+          <label><input type="checkbox" name="purpose">程式撰寫或除錯</label>
+          <label><input type="checkbox" name="purpose">蒐集資料與整理</label>
+          <label><input type="checkbox" name="purpose">翻譯文章</label>
+          <label><input type="checkbox" name="purpose">準備考試</label>
+          <label><input type="checkbox" name="purpose">創意發想</label>
+        </div>
+
+        <div class="question">
+          <div class="question-title">Q7. 你通常什麼時候開始使用 AI？</div>
+          <label><input type="radio" name="timing" required>遇到問題立刻先問 AI</label>
+          <label><input type="radio" name="timing">先自己想 15 分鐘再用 AI</label>
+          <label><input type="radio" name="timing">卡關很久才用 AI</label>
+          <label><input type="radio" name="timing">只有特定任務才用 AI</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <span>3</span>
+          <h2>第三部分：依賴程度評量</h2>
+        </div>
+
+        <div class="likert-note">
+          請依照實際感受評分：1 = 非常不同意，2 = 不同意，3 = 普通，4 = 同意，5 = 非常同意。
+        </div>
+
+        <table class="likert-table">
+          <thead>
+            <tr>
+              <th>題號</th>
+              <th>題目</th>
+              <th>1</th>
+              <th>2</th>
+              <th>3</th>
+              <th>4</th>
+              <th>5</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Q8</td>
+              <td>做作業時，如果沒有 AI 工具，我會感到困難或不安</td>
+              <td><input type="radio" name="q8" value="1" required></td>
+              <td><input type="radio" name="q8" value="2"></td>
+              <td><input type="radio" name="q8" value="3"></td>
+              <td><input type="radio" name="q8" value="4"></td>
+              <td><input type="radio" name="q8" value="5"></td>
+            </tr>
+            <tr>
+              <td>Q9</td>
+              <td>我傾向直接採用 AI 的答案，而不先自行思考</td>
+              <td><input type="radio" name="q9" value="1" required></td>
+              <td><input type="radio" name="q9" value="2"></td>
+              <td><input type="radio" name="q9" value="3"></td>
+              <td><input type="radio" name="q9" value="4"></td>
+              <td><input type="radio" name="q9" value="5"></td>
+            </tr>
+            <tr>
+              <td>Q10</td>
+              <td>我會先自己嘗試，再用 AI 來確認或補充 ★</td>
+              <td><input type="radio" name="q10" value="5" required></td>
+              <td><input type="radio" name="q10" value="4"></td>
+              <td><input type="radio" name="q10" value="3"></td>
+              <td><input type="radio" name="q10" value="2"></td>
+              <td><input type="radio" name="q10" value="1"></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <span>✓</span>
+          <h2>完成問卷</h2>
+        </div>
+        <p>感謝你的填答！送出後系統會切換到完整的 AI 依賴度分析頁面。</p>
+        <div class="submit-area">
+          <button type="submit">送出問卷並查看分析</button>
+        </div>
+      </section>
+    </form>
+
+    <section id="resultPage" class="result-page">
+      <div class="result-hero">
+        <h2>AI 依賴度分析結果</h2>
+        <p>以下結果依據你的五點量表回答進行初步分析。</p>
+        <div class="result-score-large" id="scoreText">0 / 5</div>
+        <div class="result-level-badge" id="levelText">依賴程度</div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+
+      <div class="analysis-grid">
+        <div class="analysis-card">
+          <h3>結果解讀</h3>
+          <p id="summaryText"></p>
+        </div>
+        <div class="analysis-card">
+          <h3>學習建議</h3>
+          <p id="adviceText"></p>
+        </div>
+        <div class="analysis-card">
+          <h3>使用提醒</h3>
+          <p id="reminderText"></p>
+        </div>
+      </div>
+
+      <div class="submit-area">
+        <button type="button" onclick="window.print()">列印結果</button>
+        <button type="button" class="button-secondary" id="restartButton">重新填寫</button>
+      </div>
+    </section>
+
+    <footer>
+      © AI 使用依賴度調查｜匿名問卷資料僅供學術分析使用
+    </footer>
+  </main>
+  <script>
+    const form = document.getElementById("surveyForm");
+    const resultPage = document.getElementById("resultPage");
+    const scoreText = document.getElementById("scoreText");
+    const levelText = document.getElementById("levelText");
+    const summaryText = document.getElementById("summaryText");
+    const adviceText = document.getElementById("adviceText");
+    const reminderText = document.getElementById("reminderText");
+    const progressBar = document.getElementById("progressBar");
+    const restartButton = document.getElementById("restartButton");
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const q8 = Number(document.querySelector('input[name="q8"]:checked').value);
+      const q9 = Number(document.querySelector('input[name="q9"]:checked').value);
+      const q10 = Number(document.querySelector('input[name="q10"]:checked').value);
+
+      const totalScore = q8 + q9 + q10;
+      const averageScore = Number((totalScore / 3).toFixed(2));
+
+      let level = "";
+      let summary = "";
+      let advice = "";
+      let reminder = "";
+
+      if (averageScore <= 2.3) {
+        level = "低度依賴";
+        summary = "你的回答顯示，你目前較能維持自主思考，AI 對你來說多半是輔助工具，而不是主要依靠。";
+        advice = "可以繼續保持先理解題目、再使用 AI 檢查或補充的習慣，這樣能兼顧效率與學習效果。";
+        reminder = "使用 AI 時仍建議確認資料來源，避免因答案看起來完整就直接採用。";
+      } else if (averageScore <= 3.6) {
+        level = "中度依賴";
+        summary = "你的回答顯示，你已經會在學習或任務中穩定使用 AI，但仍保有一定程度的自主判斷。";
+        advice = "建議每次使用 AI 前，先自己列出想法或解題方向，再把 AI 當成修正與延伸工具。";
+        reminder = "若長期直接依賴 AI，可能會降低自己整理資料、判斷答案與獨立思考的能力。";
+      } else {
+        level = "高度依賴";
+        summary = "你的回答顯示，你可能較常依靠 AI 來完成任務，甚至在沒有 AI 時會感到不安或困難。";
+        advice = "建議先設定『自己思考 10–15 分鐘』的規則，再使用 AI 協助，避免讓 AI 完全取代思考過程。";
+        reminder = "AI 可以提升效率，但若過度依賴，可能影響學習深度、問題解決能力與原創性。";
+      }
+
+      scoreText.textContent = averageScore + " / 5";
+      levelText.textContent = "依賴程度：" + level;
+      summaryText.textContent = summary;
+      adviceText.textContent = advice;
+      reminderText.textContent = reminder;
+      progressBar.style.width = (averageScore / 5 * 100) + "%";
+
+      form.classList.add("hidden");
+      resultPage.classList.add("show");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    restartButton.addEventListener("click", function() {
+      form.reset();
+      resultPage.classList.remove("show");
+      form.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
